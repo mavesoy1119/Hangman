@@ -31,30 +31,38 @@ Hay dos grupos de pruebas:
 | M18 | `historial.txt` con una línea válida y dos dañadas | Leer | Solo 1 registro | 1 registro | `lineasMalFormadasSeOmitenAlLeer` |
 | M19 | `historial.txt` es una carpeta (no se puede escribir) | Guardar | Error «No se pudo guardar…» | Error «No se pudo guardar» | `falloAlGuardarHistorialDaError` |
 
-Resultado de la ejecución: **20 de 20 pruebas pasan.** _(pegar captura de la ejecución de `mvnw test` en IntelliJ)_
+Resultado de la ejecución (14/12/2026, `mvnw test` con JDK 17): **20 de 20 pruebas pasan** (`ArchivosTest`: 9, `PartidaTest`: 11), `BUILD SUCCESS`.
 
 ## Pruebas de la interfaz
 
-Fecha: ________ · Equipo donde se probó: ________
+Fecha: 14/12/2026 · Equipo donde se probó: portátil con Windows 11, JDK 17 (Amazon Corretto 17.0.20.1), IntelliJ IDEA 2026.2.2
+
+Para I1–I11, I16 e I19, `palabras.txt` contenía solo «palabra». `historial.txt` ya tenía una partida anterior (`JUAN,pelota,Victoria,3`). Al terminar se restauraron los dos archivos. Las capturas están en [`evidencias/`](evidencias/).
 
 | # | Condiciones iniciales | Acción | Resultado esperado | Resultado observado | Evidencia |
 |---|---|---|---|---|---|
-| I1 | `palabras.txt` solo con «palabra» | Nombre «Sara», Nueva partida | 7 casillas vacías, «Intentos restantes: 6 de 6», «Pulsa una letra en el teclado» | | |
-| I2 | Igual que I1 | Teclear «a» (sin escribir en ningún campo) | Casillas `_ A _ A _ _ A`; «La letra A aparece 3 veces.»; intentos 6 de 6 | | |
-| I3 | Partida en curso, 6 intentos | Teclear «z» | «La letra Z no está…»; intentos 6 → 5; «Letras probadas: A Z» | | |
-| I4 | «z» ya probada, 5 intentos | Teclear «z» otra vez | «Ya probaste la letra Z…»; intentos siguen en 5 | | |
-| I5 | Partida en curso, 5 intentos | Teclear «7», «#» y Enter | Mensaje de dato inválido en rojo; intentos siguen en 5 | | |
-| I6 | Partida en curso | Completar la palabra | «Victoria»; palabra revelada; «Resultado guardado…» | | |
-| I7 | Partida ganada | Teclear otra letra | Nada cambia en pantalla | | |
-| I8 | I7 terminada | Ver historial | Aparece la partida una sola vez | | |
-| I9 | Partida nueva | Seis letras incorrectas | «Derrota»; palabra revelada (letras no adivinadas en rojo); 0 de 6 | | |
-| I10 | Partida perdida | Teclear otra letra y volver a Ver historial | No cambia la partida ni aparece otro registro | | |
-| I11 | Dos partidas terminadas | Ver historial y abrir `historial.txt` | Una línea por partida; se conservó la primera | | |
-| I12 | Borrar `historial.txt` | Ver historial | «Todavía no hay partidas guardadas.» | | |
-| I13 | — | Nueva partida con nombre vacío | «Escribe el nombre del jugador…»; no inicia | | |
-| I14 | — | Nueva partida con «Sara,Lopez» | «El nombre no puede contener comas.»; no inicia | | |
-| I15 | Renombrar `palabras.txt` | Nueva partida | «No se encontró palabras.txt…»; Nueva partida sigue disponible | | |
-| I16 | Restaurar el archivo después de I15 | Nueva partida | La partida inicia sin cerrar el juego | | |
-| I17 | `palabras.txt` vacío | Nueva partida | «palabras.txt está vacío…» | | |
-| I18 | `palabras.txt` inaccesible (en Windows: crear una carpeta llamada `palabras.txt`; en macOS/Linux: `chmod 000 palabras.txt`) | Nueva partida | «No se pudo leer palabras.txt…» | | |
-| I19 | `historial.txt` reemplazado por una carpeta con ese nombre | Terminar una partida | Mensaje de error de guardado; «Victoria»/«Derrota» y la palabra siguen visibles | | |
+| I1 | `palabras.txt` solo con «palabra» | Nombre «Sara», Nueva partida | 7 casillas vacías, «Intentos restantes: 6 de 6», «Pulsa una letra en el teclado» | 7 casillas vacías, «Intentos restantes: 6 de 6», «Pulsa una letra en el teclado» y «La palabra tiene 7 letras.». El campo del nombre queda deshabilitado. **Pasa** | [I1](evidencias/I1_nueva_partida.png) |
+| I2 | Igual que I1 | Teclear «a» (sin escribir en ningún campo) | Casillas `_ A _ A _ _ A`; «La letra A aparece 3 veces.»; intentos 6 de 6 | `_ A _ A _ _ A`; «La letra A aparece 3 veces.»; 6 de 6; «Letras probadas: A». **Pasa** | [I2](evidencias/I2_letra_repetida_a.jpg) |
+| I3 | Partida en curso, 6 intentos | Teclear «z» | «La letra Z no está…»; intentos 6 → 5; «Letras probadas: A Z» | «La letra Z no está en la palabra. Pierdes un intento.»; 5 de 6; «Letras probadas: A Z». **Pasa** | [I3](evidencias/I3_letra_incorrecta_z.jpg) |
+| I4 | «z» ya probada, 5 intentos | Teclear «z» otra vez | «Ya probaste la letra Z…»; intentos siguen en 5 | «Ya probaste la letra Z. No se descuentan intentos.»; sigue en 5 de 6. **Pasa** | [I4](evidencias/I4_letra_ya_probada_z.jpg) |
+| I5 | Partida en curso, 5 intentos | Teclear «7», «#» y Enter | Mensaje de dato inválido en rojo; intentos siguen en 5 | «7» y «#»: «no es válido: usa letras de la A a la Z, sin tildes…» en rojo. Enter: «Esa tecla no es una letra…» en rojo. Siempre 5 de 6. **Pasa** | [7](evidencias/I5a_dato_invalido_7.jpg) · [#](evidencias/I5b_dato_invalido_numeral.jpg) · [Enter](evidencias/I5c_tecla_enter.jpg) |
+| I6 | Partida en curso | Completar la palabra | «Victoria»; palabra revelada; «Resultado guardado…» | Tras p, l, b, r: `P A L A B R A`, «Victoria», «La palabra era: PALABRA · Errores: 1», «Resultado guardado…». **Pasa** | [I6](evidencias/I6_victoria.jpg) |
+| I7 | Partida ganada | Teclear otra letra | Nada cambia en pantalla | Se tecleó «x»: la pantalla no cambió y las letras probadas siguen siendo A Z P L B R. **Pasa** | [I7](evidencias/I7_tecla_despues_de_victoria.jpg) |
+| I8 | I7 terminada | Ver historial | Aparece la partida una sola vez | «Partidas guardadas: 2»: la anterior (JUAN, pelota) y `sara, palabra, Victoria, 1` una sola vez. **Pasa** | [I8](evidencias/I8_historial_tras_victoria.jpg) |
+| I9 | Partida nueva | Seis letras incorrectas | «Derrota»; palabra revelada (letras no adivinadas en rojo); 0 de 6 | Nueva partida reinició casillas, letras e intentos (6 de 6). Tras q, w, e, t, y, u: «Derrota», `P A L A B R A` en rojo, «Errores: 6». En lugar de «0 de 6» se muestra «Errores: 6». **Pasa** | [inicio](evidencias/I9a_nueva_partida_reiniciada.jpg) · [derrota](evidencias/I9b_derrota.jpg) |
+| I10 | Partida perdida | Teclear otra letra y volver a Ver historial | No cambia la partida ni aparece otro registro | «x» no cambió nada. Historial: 3 partidas y la derrota aparece una vez. Al consultarlo otra vez siguen siendo 3. **Pasa** | [tecla](evidencias/I10a_tecla_despues_de_derrota.jpg) · [historial](evidencias/I10b_historial_tras_derrota.jpg) · [otra vez](evidencias/I10c_historial_consultado_otra_vez.jpg) |
+| I11 | Dos partidas terminadas | Ver historial y abrir `historial.txt` | Una línea por partida; se conservó la primera | El archivo tiene 3 líneas en orden: `JUAN,pelota,Victoria,3`, `sara,palabra,Victoria,1`, `sara,palabra,Derrota,6`. Se conservó la anterior. **Pasa** | [historial.txt](evidencias/I11_historial.txt) |
+| I12 | Borrar `historial.txt` | Ver historial | «Todavía no hay partidas guardadas.» | Aviso «Todavía no hay partidas guardadas.» **Pasa** | [I12](evidencias/I12_historial_inexistente.jpg) |
+| I13 | — | Nueva partida con nombre vacío | «Escribe el nombre del jugador…»; no inicia | «Escribe el nombre del jugador antes de iniciar.» en rojo; no inicia. **Pasa** | [I13](evidencias/I13_nombre_vacio.jpg) |
+| I14 | — | Nueva partida con «Sara,Lopez» | «El nombre no puede contener comas.»; no inicia | «El nombre no puede contener comas.» en rojo; no inicia. **Pasa** | [I14](evidencias/I14_nombre_con_coma.jpg) |
+| I15 | Renombrar `palabras.txt` | Nueva partida | «No se encontró palabras.txt…»; Nueva partida sigue disponible | «No se pudo iniciar la partida.» y «No se encontró palabras.txt…»; Nueva partida disponible. **Pasa**, con dos detalles: sigue visible «La palabra era: PALABRA · Errores: 6» de la partida anterior, y el mensaje se corta con «…» | [I15](evidencias/I15_palabras_ausente.jpg) |
+| I16 | Restaurar el archivo después de I15 | Nueva partida | La partida inicia sin cerrar el juego | La partida inicia (7 casillas, 6 de 6) sin reiniciar la aplicación. **Pasa** | [I16](evidencias/I16_palabras_restaurado.jpg) |
+| I17 | `palabras.txt` vacío | Nueva partida | «palabras.txt está vacío…» | «palabras.txt está vacío. Agrega palabras y pulsa Nueva partida para reintentar.» Al teclear «a» después no se procesa nada. **Pasa** | [I17](evidencias/I17_palabras_vacio.jpg) |
+| I18 | `palabras.txt` inaccesible (en Windows: crear una carpeta llamada `palabras.txt`; en macOS/Linux: `chmod 000 palabras.txt`) | Nueva partida | «No se pudo leer palabras.txt…» | «No se pudo leer palabras.txt. Revisa el archivo y pulsa Nueva partida para …» (el mensaje se corta). **Pasa** | [I18](evidencias/I18_palabras_inaccesible.jpg) |
+| I19 | `historial.txt` reemplazado por una carpeta con ese nombre | Terminar una partida | Mensaje de error de guardado; «Victoria»/«Derrota» y la palabra siguen visibles | «Victoria», `P A L A B R A` y «Errores: 0» siguen visibles, con «No se pudo guardar el resultado en historial.txt…» en rojo (el mensaje se corta). **Pasa** | [I19](evidencias/I19_fallo_al_guardar_historial.jpg) |
+
+**Resultado:** las 19 pruebas de interfaz pasan.
+
+**Mejoras pendientes observadas:**
+- Los mensajes largos (I15, I18, I19) se cortan con «…» porque la etiqueta no hace salto de línea.
+- Cuando Nueva partida falla por un problema con `palabras.txt` (I15), queda visible una línea de la partida anterior.
